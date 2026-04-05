@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>This is OpenClaw Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e1a;
+    --surface: #131729;
+    --card: #1a1f35;
+    --border: #252d4a;
+    --accent: #00d4ff;
+    --accent2: #7b5ea7;
+    --green: #00e5a0;
+    --text: #e8eaf6;
+    --muted: #6b7cb3;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+
+  .container { max-width: 900px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  header h1 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+
+  header .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    padding: 4px 14px;
+    border-radius: 20px;
+    background: var(--card);
+  }
+
+  header .brand .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 1.8s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:0.4; transform:scale(0.7); }
+  }
+
+  .btn-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .num-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .num-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+
+  .num-btn span { position: relative; z-index: 1; }
+
+  .num-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,212,255,0.2);
+  }
+
+  .num-btn.active {
+    border-color: transparent;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 24px rgba(0,212,255,0.35);
+  }
+
+  .num-btn.active::before { opacity: 1; }
+
+  .program-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+    display: none;
+  }
+
+  .program-card.visible { display: block; }
+
+  .card-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .card-header-left { flex: 1; }
+
+  .ex-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.25);
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-aim {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.5;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .section {
+    padding: 0 24px 24px;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin: 20px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .code-block {
+    position: relative;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .code-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    padding: 18px 20px;
+    overflow-x: auto;
+    color: #c9d1d9;
+    white-space: pre;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    z-index: 5;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .copy-btn.copied {
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .copy-icon { font-size: 0.85rem; }
+
+  /* Syntax highlight colors */
+  .kw { color: #ff7b72; }
+  .fn { color: #79c0ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .num-c { color: #f0883e; }
+  .out { color: #00e5a0; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .placeholder {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .placeholder .icon { font-size: 2.5rem; margin-bottom: 12px; }
+
+  @media (max-width: 500px) {
+    .num-btn { width: 44px; height: 44px; font-size: 0.9rem; }
+    .card-header { padding: 16px; }
+    .section { padding: 0 16px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>This is OpenClaw Agent</h1>
+    <div class="brand"><span class="dot"></span> Powered by OpenClaw AI</div>
+  </header>
+
+  <div class="btn-grid" id="btnGrid"></div>
+
+  <div id="display"></div>
+</div>
+
+<script>
+const programs = [
+  {
+    ex: "Ex.No: 1",
+    title: "DDL COMMANDS",
+    aim: "Execute SQL DDL commands: CREATE, DESC, ALTER, TRUNCATE, RENAME, DROP",
+    code: `-- Create Table
+CREATE TABLE student (
+  student_id NUMBER(5) PRIMARY KEY,
+  name       VARCHAR2(20),
+  dept       VARCHAR2(10),
+  dob        DATE
+);
+
+-- Describe Table Structure
+DESC student;
+
+-- Alter Table: Add Column
+ALTER TABLE student ADD (marks NUMBER(3));
+
+-- Truncate Table (removes all rows, keeps structure)
+TRUNCATE TABLE student;
+
+-- Rename Table
+ALTER TABLE student RENAME TO student_info;
+
+-- Drop Table
+DROP TABLE student_info;`,
+    output: `Name         Null?    Type
+-----------  -------- ------------
+STUDENT_ID   NOT NULL NUMBER(5)
+NAME                  VARCHAR2(20)
+DEPT                  VARCHAR2(10)
+DOB                   DATE
+
+Table altered.
+Table truncated.
+Table altered.
+Table dropped.`
+  },
+  {
+    ex: "Ex.No: 2",
+    title: "DML COMMANDS",
+    aim: "Perform INSERT, SELECT, UPDATE, DELETE operations on STUDENT table",
+    code: `-- Create Table
+CREATE TABLE student (
+  student_id NUMBER(5) PRIMARY KEY,
+  name       VARCHAR2(20),
+  dept       VARCHAR2(10),
+  dob        DATE
+);
+
+-- Insert Records
+INSERT INTO student VALUES (101, 'vennila',     'IT',  DATE '2005-08-02');
+INSERT INTO student VALUES (102, 'gabi',        'CSE', DATE '2006-09-15');
+INSERT INTO student VALUES (103, 'vishwa',      'IT',  DATE '2005-08-02');
+INSERT INTO student VALUES (104, 'shunmugaraj', 'CSE', DATE '2006-09-15');
+INSERT INTO student VALUES (105, 'vasanth',     'IT',  DATE '2005-08-02');
+INSERT INTO student VALUES (106, 'venkat',      'CSE', DATE '2006-09-15');
+INSERT INTO student VALUES (107, 'varunika',    'IT',  DATE '2005-08-02');
+INSERT INTO student VALUES (108, 'rajalakshmi', 'CSE', DATE '2006-09-15');
+INSERT INTO student VALUES (109, 'udhaya',      'IT',  DATE '2005-08-02');
+INSERT INTO student VALUES (110, 'arone',       'CSE', DATE '2006-09-15');
+
+-- Select All Records
+SELECT * FROM student;
+
+-- Update Record
+UPDATE student SET dept = 'ECE' WHERE student_id = 102;
+
+-- Delete Record
+DELETE FROM student WHERE student_id = 101;`,
+    output: `STUDENT_ID  NAME          DEPT  DOB
+101         vennila       IT    02-08-2005
+102         gabi          CSE   15-09-2006
+103         vishwa        IT    02-08-2005
+104         shunmugaraj   CSE   15-09-2006
+105         vasanth       IT    02-08-2005
+106         venkat        CSE   15-09-2006
+107         varunika      IT    02-08-2005
+108         rajalakshmi   CSE   15-09-2006
+109         udhaya        IT    02-08-2005
+110         arone         CSE   15-09-2006
+
+1 row updated.
+1 row deleted.`
+  },
+  {
+    ex: "Ex.No: 3",
+    title: "TCL COMMANDS",
+    aim: "Study and execute TCL commands: COMMIT, ROLLBACK, SAVEPOINT",
+    code: `-- Create Table
+CREATE TABLE college_student (
+  student_id NUMBER(5) PRIMARY KEY,
+  name       VARCHAR2(20),
+  dept       VARCHAR2(10),
+  dob        DATE
+);
+
+-- Insert Records
+INSERT INTO college_student VALUES (103, 'Priya', 'EEE',  DATE '2007-07-10');
+INSERT INTO college_student VALUES (104, 'Arun',  'MECH', DATE '2008-05-20');
+
+-- Save Changes Permanently
+COMMIT;
+
+-- Update a Record
+UPDATE college_student SET dept = 'CIVIL' WHERE student_id = 104;
+
+-- Undo the Update
+ROLLBACK;
+
+-- Create Savepoint
+SAVEPOINT sp1;
+
+-- Insert New Record
+INSERT INTO college_student VALUES (105, 'Ravi', 'IT', DATE '2009-01-01');
+
+-- Rollback to Savepoint (removes the last insert)
+ROLLBACK TO sp1;
+
+-- Final Commit
+COMMIT;
+
+-- View Final Data
+SELECT * FROM college_student;`,
+    output: `Commit complete.
+1 row updated.
+Rollback complete.
+Savepoint created.
+1 row created.
+Rollback complete.
+Commit complete.
+
+STUDENT_ID  NAME   DEPT  DOB
+103         Priya  EEE   10-JUL-07
+104         Arun   MECH  20-MAY-08`
+  },
+  {
+    ex: "Ex.No: 4",
+    title: "FIBONACCI SERIES",
+    aim: "Generate and display Fibonacci series for a given number of terms using PL/SQL",
+    code: `SET SERVEROUTPUT ON;
+
+DECLARE
+  n NUMBER := 10;  -- Number of terms
+  a NUMBER := 0;
+  b NUMBER := 1;
+  c NUMBER;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Fibonacci Series:');
+  DBMS_OUTPUT.PUT_LINE(a);
+  DBMS_OUTPUT.PUT_LINE(b);
+  FOR i IN 3..n LOOP
+    c := a + b;
+    DBMS_OUTPUT.PUT_LINE(c);
+    a := b;
+    b := c;
+  END LOOP;
+END;
+/`,
+    output: `Fibonacci Series:
+0
+1
+1
+2
+3
+5
+8
+13
+21
+34
+
+PL/SQL procedure successfully completed.`
+  },
+  {
+    ex: "Ex.No: 5",
+    title: "FACTORIAL",
+    aim: "Calculate factorial of a number using a recursive function in PL/SQL",
+    code: `SET SERVEROUTPUT ON;
+
+CREATE OR REPLACE PROCEDURE factorial_test AS
+  FUNCTION factorial(n NUMBER)
+  RETURN NUMBER IS
+  BEGIN
+    IF n <= 1 THEN
+      RETURN 1;
+    ELSE
+      RETURN n * factorial(n - 1);
+    END IF;
+  END factorial;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('3!  = ' || TO_CHAR(factorial(3)));
+  DBMS_OUTPUT.PUT_LINE('10! = ' || TO_CHAR(factorial(10)));
+  DBMS_OUTPUT.PUT_LINE('64! = ' || TO_CHAR(factorial(64)));
+END;
+/
+
+EXECUTE FACTORIAL_TEST;`,
+    output: `Procedure created.
+
+3!  = 6
+10! = 3628800
+64! = 1268869321858841641034333893351614808028655161745451921988018943752144
+
+PL/SQL procedure successfully completed.`
+  },
+  {
+    ex: "Ex.No: 6",
+    title: "STRING REVERSE",
+    aim: "Reverse a given string using PL/SQL with WHILE loop",
+    code: `SET SERVEROUTPUT ON;
+
+DECLARE
+  s1 VARCHAR2(20);
+  s2 VARCHAR2(20) := '';
+  c  NUMBER(20);
+BEGIN
+  s1 := '&string';          -- Accept input from user
+  c  := LENGTH(s1);
+  WHILE c > 0 LOOP
+    s2 := s2 || SUBSTR(s1, c, 1);
+    c  := c - 1;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('The given string is: ' || s1);
+  DBMS_OUTPUT.PUT_LINE('Reverse string is  : ' || s2);
+END;
+/`,
+    output: `Enter value for string: Bosco
+old 6: s1:='&string';
+new 6: s1:='Bosco';
+
+The given string is: Bosco
+Reverse string is  : ocsoB
+
+PL/SQL procedure successfully completed.`
+  },
+  {
+    ex: "Ex.No: 7",
+    title: "SUM OF SERIES",
+    aim: "Calculate sum of natural, even, odd, and square series up to a given number",
+    code: `SET SERVEROUTPUT ON;
+
+DECLARE
+  num        NUMBER := 20;
+  sum_nat    NUMBER := 0;
+  sum_even   NUMBER := 0;
+  sum_odd    NUMBER := 0;
+  sum_square NUMBER := 0;
+BEGIN
+  FOR i IN 1..num LOOP
+    sum_nat    := sum_nat    + i;
+    sum_square := sum_square + (i * i);
+    IF MOD(i, 2) = 0 THEN
+      sum_even := sum_even + i;
+    ELSE
+      sum_odd  := sum_odd  + i;
+    END IF;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Sum of Natural Numbers = ' || sum_nat);
+  DBMS_OUTPUT.PUT_LINE('Sum of Even Numbers    = ' || sum_even);
+  DBMS_OUTPUT.PUT_LINE('Sum of Odd Numbers     = ' || sum_odd);
+  DBMS_OUTPUT.PUT_LINE('Sum of Square Series   = ' || sum_square);
+END;
+/`,
+    output: `Sum of Natural Numbers = 210
+Sum of Even Numbers    = 110
+Sum of Odd Numbers     = 100
+Sum of Square Series   = 2870
+
+PL/SQL procedure successfully completed.`
+  },
+  {
+    ex: "Ex.No: 8",
+    title: "TRIGGER",
+    aim: "Create a trigger to auto-record INSERT, UPDATE, DELETE operations into an audit table",
+    code: `-- Create Main Table
+CREATE TABLE student_details (
+  rollno NUMBER PRIMARY KEY,
+  name   VARCHAR2(30),
+  marks  NUMBER
+);
+
+-- Create Audit Table
+CREATE TABLE student_audit (
+  rollno      NUMBER,
+  name        VARCHAR2(30),
+  marks       NUMBER,
+  action_date DATE,
+  action_type VARCHAR2(20)
+);
+
+-- Create Trigger
+CREATE OR REPLACE TRIGGER trg_student_audit
+BEFORE INSERT OR UPDATE OR DELETE
+ON student_details
+FOR EACH ROW
+BEGIN
+  IF INSERTING THEN
+    INSERT INTO student_audit
+    VALUES (:NEW.rollno, :NEW.name, :NEW.marks, SYSDATE, 'INSERT');
+
+  ELSIF UPDATING THEN
+    INSERT INTO student_audit
+    VALUES (:NEW.rollno, :NEW.name, :NEW.marks, SYSDATE, 'UPDATE');
+
+  ELSIF DELETING THEN
+    INSERT INTO student_audit
+    VALUES (:OLD.rollno, :OLD.name, :OLD.marks, SYSDATE, 'DELETE');
+  END IF;
+END;
+/
+
+-- Test the Trigger
+INSERT INTO student_details VALUES (101, 'ARUN', 85);
+UPDATE student_details SET marks = 90 WHERE rollno = 101;
+DELETE FROM student_details WHERE rollno = 101;
+
+-- View Audit Log
+SELECT * FROM student_audit;`,
+    output: `Trigger created.
+
+ROLLNO  NAME  MARKS  ACTION_DATE  ACTION_TYPE
+101     ARUN  85     16-FEB-26    INSERT
+101     ARUN  90     16-FEB-26    UPDATE
+101     ARUN  90     16-FEB-26    DELETE`
+  },
+  {
+    ex: "Ex.No: 9",
+    title: "STUDENT MARK ANALYSIS USING CURSOR",
+    aim: "Create a student mark list and analyse Pass/Fail using Cursor in PL/SQL",
+    code: `-- Create Table
+CREATE TABLE student_marks (
+  student_id   NUMBER,
+  student_name VARCHAR2(50),
+  subject      VARCHAR2(30),
+  marks        NUMBER
+);
+
+-- Insert Records
+INSERT INTO student_marks VALUES (1,  'ARONE',        'Math',    85);
+INSERT INTO student_marks VALUES (2,  'BIMALA',       'Math',    72);
+INSERT INTO student_marks VALUES (3,  'SIVAMANI',     'Science', 90);
+INSERT INTO student_marks VALUES (4,  'EPZI',         'Science', 67);
+INSERT INTO student_marks VALUES (5,  'VENNILA',      'English', 78);
+INSERT INTO student_marks VALUES (6,  'GABI',         'English', 82);
+INSERT INTO student_marks VALUES (7,  'VARUNIKA',     'History', 88);
+INSERT INTO student_marks VALUES (8,  'SHUNMUGARAJ',  'History', 74);
+INSERT INTO student_marks VALUES (9,  'VISHWA',       'Math',    95);
+INSERT INTO student_marks VALUES (10, 'RAJALASHMI',   'Science', 69);
+INSERT INTO student_marks VALUES (11, 'HELAN',        'English', 80);
+INSERT INTO student_marks VALUES (12, 'DONIFLORA',    'History', 92);
+INSERT INTO student_marks VALUES (13, 'MUTHU RAJESH', 'Math',    61);
+INSERT INTO student_marks VALUES (14, 'ESAKKI',       'Science', 77);
+INSERT INTO student_marks VALUES (15, 'UDHAYA',       'English', 84);
+INSERT INTO student_marks VALUES (16, 'VENKAT',       'History', 70);
+INSERT INTO student_marks VALUES (17, 'VASANTH',      'Math',    89);
+COMMIT;
+
+-- Cursor to Analyse Marks
+SET SERVEROUTPUT ON;
+DECLARE
+  CURSOR c_student IS
+    SELECT student_id, student_name, subject, marks
+    FROM student_marks;
+  v_id    student_marks.student_id%TYPE;
+  v_name  student_marks.student_name%TYPE;
+  v_sub   student_marks.subject%TYPE;
+  v_marks student_marks.marks%TYPE;
+BEGIN
+  OPEN c_student;
+  LOOP
+    FETCH c_student INTO v_id, v_name, v_sub, v_marks;
+    EXIT WHEN c_student%NOTFOUND;
+    IF v_marks >= 50 THEN
+      DBMS_OUTPUT.PUT_LINE(v_name || ' (' || v_sub || '): PASS with ' || v_marks);
+    ELSE
+      DBMS_OUTPUT.PUT_LINE(v_name || ' (' || v_sub || '): FAIL with ' || v_marks);
+    END IF;
+  END LOOP;
+  CLOSE c_student;
+END;
+/
+
+-- View Sorted Report
+SELECT student_id, student_name, subject, marks
+FROM student_marks
+ORDER BY subject, marks DESC;`,
+    output: `ARONE (Math): PASS with 85
+BIMALA (Math): PASS with 72
+SIVAMANI (Science): PASS with 90
+EPZI (Science): PASS with 67
+VENNILA (English): PASS with 78
+GABI (English): PASS with 82
+VARUNIKA (History): PASS with 88
+SHUNMUGARAJ (History): PASS with 74
+VISHWA (Math): PASS with 95
+RAJALASHMI (Science): PASS with 69
+HELAN (English): PASS with 80
+DONIFLORA (History): PASS with 92
+MUTHU RAJESH (Math): PASS with 61
+ESAKKI (Science): PASS with 77
+UDHAYA (English): PASS with 84
+VENKAT (History): PASS with 70
+VASANTH (Math): PASS with 89
+
+PL/SQL Procedure Successfully Completed.`
+  },
+  {
+    ex: "Ex.No: 10",
+    title: "LIBRARY MANAGEMENT SYSTEM",
+    aim: "Design and implement a Library Management System using SQL with relationships and join queries",
+    code: `-- ============================================
+-- LIBRARY MANAGEMENT SYSTEM
+-- ============================================
+
+-- 1. Book Details Table
+CREATE TABLE Book_Details (
+  ISBN_Code         INT PRIMARY KEY,
+  Book_Title        VARCHAR(100),
+  Language          VARCHAR(10),
+  Binding_Id        INT,
+  No_Copies_Actual  INT,
+  No_Copies_Current INT,
+  Category_Id       INT,
+  Publication_Year  INT
+);
+INSERT INTO Book_Details VALUES (6, 'Programming Concept', 'English', 2, 20, 15, 2, 2006);
+
+-- 2. Binding Details Table
+CREATE TABLE Binding_Details (
+  Binding_Id   INT PRIMARY KEY,
+  Binding_Name VARCHAR(50)
+);
+INSERT INTO Binding_Details VALUES (1, 'McGraw Hill');
+INSERT INTO Binding_Details VALUES (2, 'BPB Publication');
+
+-- Relationship: Book <-> Binding
+ALTER TABLE Book_Details
+  ADD CONSTRAINT Binding_ID_FK
+  FOREIGN KEY (Binding_Id) REFERENCES Binding_Details(Binding_Id);
+
+-- 3. Category Details Table
+CREATE TABLE Category_Details (
+  Category_Id   INT PRIMARY KEY,
+  Category_Name VARCHAR(50)
+);
+INSERT INTO Category_Details VALUES (1, 'Database');
+INSERT INTO Category_Details VALUES (2, 'Programming Language');
+
+-- Relationship: Book <-> Category
+ALTER TABLE Book_Details
+  ADD CONSTRAINT Category_Id_FK
+  FOREIGN KEY (Category_Id) REFERENCES Category_Details(Category_Id);
+
+-- 4. Staff Details Table
+CREATE TABLE Staff_Details (
+  Staff_Id    INT PRIMARY KEY,
+  Staff_Name  VARCHAR(50),
+  Password    VARCHAR(16),
+  Is_Admin    FLOAT,
+  Designation VARCHAR(20)
+);
+INSERT INTO Staff_Details VALUES (1, 'Tarek Hossain',   '1234asd',  0, 'Lib_mgr');
+INSERT INTO Staff_Details VALUES (2, 'Md.Kishor Morol', 'iloveyou', 0, 'Lib_clr');
+
+-- 5. Borrower Details Table
+CREATE TABLE Borrower_Details (
+  Borrower_Id        INT PRIMARY KEY,
+  Book_Id            INT,
+  Borrowed_From      DATE,
+  Borrowed_To        DATE,
+  Actual_Return_Date DATE,
+  Issued_By          INT
+);
+INSERT INTO Borrower_Details VALUES (1, 4, '2014-08-01', '2014-08-07', '2014-08-07', 1);
+INSERT INTO Borrower_Details VALUES (2, 6, '2014-08-02', '2014-08-08', NULL,         1);
+
+-- Relationship: Borrower <-> Book & Staff
+ALTER TABLE Borrower_Details
+  ADD CONSTRAINT Book_Id_FK   FOREIGN KEY (Book_Id)   REFERENCES Book_Details(ISBN_Code);
+ALTER TABLE Borrower_Details
+  ADD CONSTRAINT Issued_By_FK FOREIGN KEY (Issued_By)  REFERENCES Staff_Details(Staff_Id);
+
+-- 6. Student Details Table
+CREATE TABLE Student_Details (
+  Student_Id     VARCHAR(10) PRIMARY KEY,
+  Student_Name   VARCHAR(50),
+  Sex            VARCHAR(20),
+  Date_Of_Birth  DATE,
+  Borrower_Id    INT,
+  Department     VARCHAR(10),
+  Contact_Number VARCHAR(11)
+);
+INSERT INTO Student_Details VALUES ('13-23059-1', 'Ahmed Ali',    'Male', '1995-10-05', 1, 'CSSE', '01681849871');
+INSERT INTO Student_Details VALUES ('13-23301-1', 'Kishor Morol', 'Male', '1994-01-03', 2, 'CSE',  '01723476554');
+
+-- Relationship: Student <-> Borrower
+ALTER TABLE Student_Details
+  ADD CONSTRAINT Borrower_Id_FK
+  FOREIGN KEY (Borrower_Id) REFERENCES Borrower_Details(Borrower_Id);
+
+-- 7. Shelf Details Table
+CREATE TABLE Shelf_Details (
+  Shelf_Id INT PRIMARY KEY,
+  Shelf_No INT,
+  Floor_No INT
+);
+INSERT INTO Shelf_Details VALUES (1, 1, 1);
+INSERT INTO Shelf_Details VALUES (2, 2, 10001);
+INSERT INTO Shelf_Details VALUES (3, 1, 10002);
+
+-- Relationship: Book <-> Shelf
+ALTER TABLE Book_Details ADD Shelf_Id INT;
+UPDATE Book_Details SET Shelf_Id = 1 WHERE ISBN_Code = 4;
+UPDATE Book_Details SET Shelf_Id = 2 WHERE ISBN_Code = 6;
+ALTER TABLE Book_Details
+  ADD CONSTRAINT Shelf_Id_FK
+  FOREIGN KEY (Shelf_Id) REFERENCES Shelf_Details(Shelf_Id);
+
+-- Final Join Query: Full Library Report
+SELECT
+  s.Student_Id,
+  s.Student_Name,
+  b.Book_Title,
+  st.Staff_Name,
+  br.Borrowed_To,
+  sh.Shelf_No
+FROM Student_Details s,
+     Staff_Details   st,
+     Borrower_Details br,
+     Book_Details     b,
+     Shelf_Details    sh
+WHERE s.Borrower_Id  = br.Borrower_Id
+  AND b.ISBN_Code    = br.Book_Id
+  AND br.Issued_By   = st.Staff_Id
+  AND b.Shelf_Id     = sh.Shelf_Id;`,
+    output: `Student_Id   Student_Name   Book_Title           Staff_Name     Borrowed_To  Shelf_No
+13-23301-1   Kishor Morol   Programming Concept  Tarek Hossain  2014-08-08   2`
+  },
+  {
+    ex: "Ex.No: 11",
+    title: "STUDENT MARK ANALYSIS",
+    aim: "Store student marks and perform analysis: total, average, grade, result, and rank using SQL",
+    code: `-- ============================================
+-- STUDENT MARK ANALYSIS
+-- ============================================
+
+CREATE DATABASE Student_Mark_Analysis;
+USE Student_Mark_Analysis;
+
+-- Students Table
+CREATE TABLE Students (
+  Student_ID INT PRIMARY KEY,
+  Name       VARCHAR(50),
+  Department VARCHAR(50),
+  Year       INT
+);
+
+-- Marks Table
+CREATE TABLE Marks (
+  Student_ID INT,
+  Subject1   INT,
+  Subject2   INT,
+  Subject3   INT,
+  Subject4   INT,
+  Subject5   INT,
+  FOREIGN KEY (Student_ID) REFERENCES Students(Student_ID)
+);
+
+-- Insert Students
+INSERT INTO Students VALUES (1, 'Arun',   'BCA', 3);
+INSERT INTO Students VALUES (2, 'Divya',  'BCA', 3);
+INSERT INTO Students VALUES (3, 'Karthik','BCA', 3);
+
+-- Insert Marks
+INSERT INTO Marks VALUES (1, 85, 78, 90, 88, 76);
+INSERT INTO Marks VALUES (2, 65, 70, 60, 72, 68);
+INSERT INTO Marks VALUES (3, 95, 92, 89, 96, 91);
+
+-- 1. Total & Average
+SELECT s.Name,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)   AS Total,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 AS Average
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID;
+
+-- 2. Grade Calculation
+SELECT s.Name,
+  CASE
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 90 THEN 'A+'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 75 THEN 'A'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 60 THEN 'B'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 50 THEN 'C'
+    ELSE 'Fail'
+  END AS Grade
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID;
+
+-- 3. Pass / Fail
+SELECT s.Name,
+  CASE
+    WHEN m.Subject1>=35 AND m.Subject2>=35 AND m.Subject3>=35
+      AND m.Subject4>=35 AND m.Subject5>=35 THEN 'Pass'
+    ELSE 'Fail'
+  END AS Result
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID;
+
+-- 4. Rank List
+SELECT s.Name,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5) AS Total,
+  RANK() OVER (ORDER BY (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5) DESC) AS Rank
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID;
+
+-- 5. Class Topper
+SELECT s.Name,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5) AS Total
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID
+ORDER BY Total DESC
+LIMIT 1;
+
+-- 6. Full Report
+SELECT s.Name,
+  m.Subject1, m.Subject2, m.Subject3, m.Subject4, m.Subject5,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)   AS Total,
+  (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 AS Average,
+  CASE
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 90 THEN 'A+'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 75 THEN 'A'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 60 THEN 'B'
+    WHEN (m.Subject1+m.Subject2+m.Subject3+m.Subject4+m.Subject5)/5 >= 50 THEN 'C'
+    ELSE 'Fail'
+  END AS Grade
+FROM Students s
+JOIN Marks m ON s.Student_ID = m.Student_ID;`,
+    output: `-- Total & Average
+Name     Total  Average
+Arun     417    83.4
+Divya    335    67.0
+Karthik  463    92.6
+
+-- Grade
+Name     Grade
+Arun     A
+Divya    B
+Karthik  A+
+
+-- Pass / Fail
+Name     Result
+Arun     Pass
+Divya    Pass
+Karthik  Pass
+
+-- Rank List
+Name     Total  Rank
+Karthik  463    1
+Arun     417    2
+Divya    335    3
+
+-- Class Topper
+Name     Total
+Karthik  463`
+  }
+];
+
+// Build number buttons
+const grid = document.getElementById('btnGrid');
+programs.forEach((_, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'num-btn';
+  btn.innerHTML = `<span>${i + 1}</span>`;
+  btn.title = programs[i].title;
+  btn.addEventListener('click', () => showProgram(i, btn));
+  grid.appendChild(btn);
+});
+
+let activeBtn = null;
+let activeIndex = -1;
+
+function showProgram(index, btn) {
+  const display = document.getElementById('display');
+
+  // Toggle off if same button clicked again
+  if (activeIndex === index) {
+    btn.classList.remove('active');
+    activeBtn = null;
+    activeIndex = -1;
+    display.innerHTML = '';
+    return;
+  }
+
+  if (activeBtn) activeBtn.classList.remove('active');
+  btn.classList.add('active');
+  activeBtn = btn;
+  activeIndex = index;
+
+  const p = programs[index];
+
+  display.innerHTML = `
+    <div class="program-card visible">
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="ex-badge">${p.ex}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-aim">// ${p.aim}</div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-label">SQL / PL-SQL Code</div>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this, 'code-${index}')">
+            <span class="copy-icon">⧉</span> Copy
+          </button>
+          <pre id="code-${index}">${escHtml(p.code)}</pre>
+        </div>
+        <div class="section-label">Output</div>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this, 'out-${index}')">
+            <span class="copy-icon">⧉</span> Copy
+          </button>
+          <pre id="out-${index}" style="color:#00e5a0">${escHtml(p.output)}</pre>
+        </div>
+      </div>
+    </div>`;
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyCode(btn, id) {
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '<span class="copy-icon">✓</span> Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.innerHTML = '<span class="copy-icon">⧉</span> Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
